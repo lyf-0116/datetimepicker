@@ -23,6 +23,7 @@ import {
   createDateTimeSetEvtParams,
   createDismissEvtParams,
   createNeutralEvtParams,
+  normalizeNativeEvent,
 } from './eventCreators';
 import {processColor} from 'react-native';
 import {warnIfOnChangeIsUsed} from './utils';
@@ -82,7 +83,7 @@ function open(props: AndroidNativeProps) {
         display === ANDROID_DISPLAY.spinner
           ? ANDROID_DISPLAY.spinner
           : ANDROID_DISPLAY.default;
-      const {action, timestamp, utcOffset} = await openPicker({
+      const result = await openPicker({
         value: valueTimestamp,
         display: displayOverride,
         is24Hour,
@@ -99,6 +100,11 @@ function open(props: AndroidNativeProps) {
         fullscreen,
         startOnYearSelection,
       });
+      const {action} = result;
+      const {timestamp, utcOffset} = normalizeNativeEvent(
+        {timestamp: result.timestamp, utcOffset: result.utcOffset},
+        originalValue,
+      );
 
       switch (action) {
         case DATE_SET_ACTION:
@@ -117,7 +123,11 @@ function open(props: AndroidNativeProps) {
           if (onNeutralButtonPress) {
             onNeutralButtonPress();
           } else {
-            const [event] = createNeutralEvtParams(originalValue, utcOffset);
+            const [event] = createNeutralEvtParams(
+              originalValue,
+              utcOffset,
+              timestamp,
+            );
             onChange?.(event, originalValue);
           }
           break;
@@ -127,7 +137,11 @@ function open(props: AndroidNativeProps) {
           if (onDismiss) {
             onDismiss();
           } else {
-            const [event] = createDismissEvtParams(originalValue, utcOffset);
+            const [event] = createDismissEvtParams(
+              originalValue,
+              utcOffset,
+              timestamp,
+            );
             onChange?.(event, originalValue);
           }
           break;

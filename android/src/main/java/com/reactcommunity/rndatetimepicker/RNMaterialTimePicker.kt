@@ -7,8 +7,6 @@ import android.view.View
 import androidx.fragment.app.FragmentManager
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
-import com.facebook.react.bridge.WritableMap
-import com.facebook.react.bridge.WritableNativeMap
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
 import java.util.Calendar
@@ -113,8 +111,7 @@ class RNMaterialTimePicker(
     override fun onDismiss(dialog: DialogInterface) {
       if (promiseResolved || !reactContext.hasActiveReactInstance()) return
 
-      val result: WritableMap = WritableNativeMap()
-      result.putString("action", RNConstants.ACTION_DISMISSED)
+      val result = Common.createPickerResult(RNConstants.ACTION_DISMISSED, args)
       promise.resolve(result)
       promiseResolved = true
     }
@@ -123,14 +120,7 @@ class RNMaterialTimePicker(
       if (promiseResolved || !reactContext.hasActiveReactInstance()) return
 
       val newCalendar = createNewCalendar()
-      val result = WritableNativeMap()
-
-      result.putString("action", RNConstants.ACTION_DATE_SET)
-      result.putDouble("timestamp", newCalendar.timeInMillis.toDouble())
-      result.putDouble(
-        "utcOffset",
-        newCalendar.timeZone.getOffset(newCalendar.timeInMillis).toDouble() / 1000 / 60
-      )
+      val result = Common.createPickerResult(RNConstants.ACTION_DATE_SET, newCalendar)
 
       promise.resolve(result)
       promiseResolved = true

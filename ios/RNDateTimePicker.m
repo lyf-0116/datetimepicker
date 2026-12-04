@@ -41,15 +41,25 @@ RCT_NOT_IMPLEMENTED(- (instancetype)initWithCoder:(NSCoder *)aDecoder)
 - (void)didChange
 {
   if (_onChange) {
-    _onChange(@{ @"timestamp": @(self.date.timeIntervalSince1970 * 1000.0), @"utcOffset": @([self.timeZone secondsFromGMTForDate:self.date] / 60 )});
+    _onChange([self eventPayload]);
   }
 }
 
 - (void)onDismiss:(RNDateTimePicker *)sender
 {
   if (_onPickerDismiss) {
-    _onPickerDismiss(@{});
+    _onPickerDismiss([self eventPayload]);
   }
+}
+
+- (NSDictionary<NSString *, NSNumber *> *)eventPayload
+{
+  NSDate *date = self.date ?: [NSDate date];
+  NSTimeZone *timeZone = self.timeZone ?: [NSTimeZone localTimeZone];
+  return @{
+    @"timestamp": @(date.timeIntervalSince1970 * 1000.0),
+    @"utcOffset": @([timeZone secondsFromGMTForDate:date] / 60),
+  };
 }
 
 - (void)setDatePickerMode:(UIDatePickerMode)datePickerMode

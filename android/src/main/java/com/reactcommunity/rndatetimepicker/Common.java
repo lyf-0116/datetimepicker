@@ -23,6 +23,7 @@ import androidx.fragment.app.FragmentManager;
 import com.facebook.react.bridge.Arguments;
 import com.facebook.react.bridge.Promise;
 import com.facebook.react.bridge.ReadableMap;
+import com.facebook.react.bridge.WritableMap;
 import com.facebook.react.util.RNLog;
 
 import java.util.Arrays;
@@ -61,6 +62,34 @@ public class Common {
     } catch (Exception e) {
       promise.reject(e);
     }
+  }
+
+  /**
+   * Creates the single native result shape used by set, dismiss, and neutral actions.
+   * The timestamp and UTC offset must always travel together so JS can reconstruct
+   * the local wall-clock time, including for pickers with a forced time zone.
+   */
+  @NonNull
+  public static WritableMap createPickerResult(@NonNull String action, @NonNull Calendar calendar) {
+    long timestamp = calendar.getTimeInMillis();
+
+    WritableMap result = Arguments.createMap();
+    result.putString("action", action);
+    result.putDouble("timestamp", timestamp);
+    result.putDouble("utcOffset", calendar.getTimeZone().getOffset(timestamp) / 1000 / 60);
+    return result;
+  }
+
+  /**
+   * Uses the value captured when the picker was opened. This is the snapshot
+   * returned for dismiss and neutral actions on Android.
+   */
+  @NonNull
+  public static WritableMap createPickerResult(@NonNull String action, @NonNull Bundle args) {
+    Calendar calendar = Calendar.getInstance(getTimeZone(args));
+    final RNDate date = new RNDate(args);
+    calendar.setTimeInMillis(date.timestamp());
+    return createPickerResult(action, calendar);
   }
 
 	public static int getDefaultDialogButtonTextColor(@NonNull Context activity) {

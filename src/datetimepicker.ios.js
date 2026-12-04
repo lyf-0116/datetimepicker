@@ -15,21 +15,16 @@ import {
   sharedPropsValidation,
   warnIfOnChangeIsUsed,
 } from './utils';
+import {IOS_DISPLAY, IOS_MODE} from './constants';
 import {
-  IOS_DISPLAY,
-  EVENT_TYPE_SET,
-  EVENT_TYPE_DISMISSED,
-  IOS_MODE,
-} from './constants';
+  createDateTimeSetEvtParams,
+  createDismissEvtParams,
+  normalizeNativeEvent,
+} from './eventCreators';
 import * as React from 'react';
 import {Platform} from 'react-native';
 
-import type {
-  DateTimePickerEvent,
-  NativeEventIOS,
-  IOSNativeProps,
-  IOSDisplay,
-} from './types';
+import type {NativeEventIOS, IOSNativeProps, IOSDisplay} from './types';
 
 const getDisplaySafe = (display: IOSDisplay): IOSDisplay => {
   const majorVersionIOS = parseInt(Platform.Version, 10);
@@ -79,35 +74,43 @@ export default function Picker({
   const display = getDisplaySafe(providedDisplay);
 
   const _onChange = (event: NativeEventIOS) => {
-    const timestamp = event.nativeEvent.timestamp;
-    const date = timestamp !== undefined ? new Date(timestamp) : undefined;
+    const nativeEvent = normalizeNativeEvent(event.nativeEvent, value);
+    const date = new Date(nativeEvent.timestamp);
 
-    if (onValueChange && date) {
-      onValueChange(event, date);
+    if (onValueChange) {
+      onValueChange(
+        {...event, nativeEvent: {...event.nativeEvent, ...nativeEvent}},
+        date,
+      );
     } else if (onChange) {
-      const unifiedEvent: DateTimePickerEvent = {
-        ...event,
-        type: EVENT_TYPE_SET,
-      };
-      onChange(unifiedEvent, date);
+      const [unifiedEvent] = createDateTimeSetEvtParams(
+        date,
+        nativeEvent.utcOffset,
+      );
+      onChange(
+        {
+          ...event,
+          ...unifiedEvent,
+          nativeEvent: {...event.nativeEvent, ...nativeEvent},
+        },
+        date,
+      );
     }
   };
 
-  const onDismiss = () => {
+  const onDismiss = (event?: NativeEventIOS) => {
+    const nativeEvent = normalizeNativeEvent(event?.nativeEvent, value);
+    const date = new Date(nativeEvent.timestamp);
+
     if (onDismissProp) {
       onDismissProp();
-    } else {
-      onChange &&
-        onChange(
-          {
-            type: EVENT_TYPE_DISMISSED,
-            nativeEvent: {
-              timestamp: value.getTime(),
-              utcOffset: 0,
-            },
-          },
-          value,
-        );
+    } else if (onChange) {
+      const [unifiedEvent] = createDismissEvtParams(
+        date,
+        nativeEvent.utcOffset,
+        nativeEvent.timestamp,
+      );
+      onChange(unifiedEvent, date);
     }
   };
 

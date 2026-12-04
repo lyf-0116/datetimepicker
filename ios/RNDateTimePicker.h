@@ -9,4 +9,10 @@
 
 @interface RNDateTimePicker : UIDatePicker
 
+/**
+ * The timestamp and UTC offset for the picker's current date and time zone.
+ * Native callers use this so event payloads are identical in Paper and Fabric.
+ */
+- (NSDictionary<NSString *, NSNumber *> *)eventPayload;
+
 @end

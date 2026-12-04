@@ -27,12 +27,15 @@ export const mockAndroidDialogDateChange = (datePickedByUser: Date) => {
 
 export const mockAndroidDialogDismissal = () => {
   jest.spyOn(androidUtils, 'getOpenPicker').mockImplementation(() => {
-    async function fakeDateTimePickerAndroidOpener() {
+    // $FlowFixMe[missing-local-annot]
+    async function fakeDateTimePickerAndroidOpener({value}) {
+      const date = new Date(value);
       return {
         action: DISMISS_ACTION,
+        timestamp: date.getTime(),
+        utcOffset: -date.getTimezoneOffset(),
       };
     }
-    // $FlowExpectedError - the typings actually don't 100% reflect the native module behavior
     return (fakeDateTimePickerAndroidOpener: PresentPickerCallback);
   });
 };

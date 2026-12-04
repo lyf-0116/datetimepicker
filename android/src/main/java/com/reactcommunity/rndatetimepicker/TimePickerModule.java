@@ -24,6 +24,7 @@ import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentManager;
 
 import static com.reactcommunity.rndatetimepicker.Common.createTimePickerArguments;
+import static com.reactcommunity.rndatetimepicker.Common.createPickerResult;
 import static com.reactcommunity.rndatetimepicker.Common.dismissDialog;
 
 import java.util.Calendar;
@@ -66,10 +67,7 @@ public class TimePickerModule extends NativeModuleTimePickerSpec {
         calendar.set(date.year(), date.month(), date.day(), hour, minute, 0);
         calendar.set(Calendar.MILLISECOND, 0);
 
-        WritableMap result = new WritableNativeMap();
-        result.putString("action", RNConstants.ACTION_TIME_SET);
-        result.putDouble("timestamp", calendar.getTimeInMillis());
-        result.putDouble("utcOffset", calendar.getTimeZone().getOffset(calendar.getTimeInMillis()) / 1000 / 60);
+        WritableMap result = createPickerResult(RNConstants.ACTION_TIME_SET, calendar);
 
         mPromise.resolve(result);
         mPromiseResolved = true;
@@ -79,8 +77,7 @@ public class TimePickerModule extends NativeModuleTimePickerSpec {
     @Override
     public void onDismiss(DialogInterface dialog) {
       if (!mPromiseResolved && getReactApplicationContext().hasActiveReactInstance()) {
-        WritableMap result = new WritableNativeMap();
-        result.putString("action", RNConstants.ACTION_DISMISSED);
+        WritableMap result = createPickerResult(RNConstants.ACTION_DISMISSED, mArgs);
         mPromise.resolve(result);
         mPromiseResolved = true;
       }
@@ -89,8 +86,7 @@ public class TimePickerModule extends NativeModuleTimePickerSpec {
     @Override
     public void onClick(DialogInterface dialog, int which) {
       if (!mPromiseResolved && getReactApplicationContext().hasActiveReactInstance()) {
-        WritableMap result = new WritableNativeMap();
-        result.putString("action", RNConstants.ACTION_NEUTRAL_BUTTON);
+        WritableMap result = createPickerResult(RNConstants.ACTION_NEUTRAL_BUTTON, mArgs);
         mPromise.resolve(result);
         mPromiseResolved = true;
       }

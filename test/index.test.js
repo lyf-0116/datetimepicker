@@ -9,7 +9,7 @@ import {DateTimePickerAndroid} from '../src/DateTimePickerAndroid.android';
 import {DateTimePickerAndroid as ResolvedDateTimePickerAndroid} from '../src/DateTimePickerAndroid';
 import NativeDateTimePickerIOS from '../src/picker.ios';
 import {render, fireEvent, waitFor} from '@testing-library/react-native';
-import {EVENT_TYPE_SET} from '../src/constants';
+import {EVENT_TYPE_DISMISSED, EVENT_TYPE_SET} from '../src/constants';
 
 import * as moduleExports from '../src/index';
 
@@ -115,6 +115,33 @@ describe('DateTimePicker', () => {
       });
 
       expect(toJSON()).toHaveProperty('props.date', date.getTime());
+    });
+
+    it('uses the native dismiss payload for the dismissed event', async () => {
+      const date = new Date(156e10);
+      const utcOffset = 480;
+      const onChange = jest.fn();
+      const {UNSAFE_getByType} = await renderPicker(RNDateTimePickerIOS, {
+        onChange,
+      });
+
+      fireEvent(UNSAFE_getByType(NativeDateTimePickerIOS), 'onPickerDismiss', {
+        nativeEvent: {
+          timestamp: date.getTime(),
+          utcOffset,
+        },
+      });
+
+      expect(onChange).toHaveBeenCalledWith(
+        {
+          type: EVENT_TYPE_DISMISSED,
+          nativeEvent: {
+            timestamp: date.getTime(),
+            utcOffset,
+          },
+        },
+        date,
+      );
     });
   });
 

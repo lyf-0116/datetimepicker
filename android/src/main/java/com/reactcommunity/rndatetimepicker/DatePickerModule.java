@@ -22,6 +22,7 @@ import com.facebook.react.common.annotations.VisibleForTesting;
 import com.facebook.react.module.annotations.ReactModule;
 
 import static com.reactcommunity.rndatetimepicker.Common.createDatePickerArguments;
+import static com.reactcommunity.rndatetimepicker.Common.createPickerResult;
 import static com.reactcommunity.rndatetimepicker.Common.dismissDialog;
 
 import java.util.Calendar;
@@ -65,10 +66,7 @@ public class DatePickerModule extends NativeModuleDatePickerSpec {
         calendar.set(year, month, day, date.hour(), date.minute(), 0);
         calendar.set(Calendar.MILLISECOND, 0);
 
-        WritableMap result = new WritableNativeMap();
-        result.putString("action", RNConstants.ACTION_DATE_SET);
-        result.putDouble("timestamp", calendar.getTimeInMillis());
-        result.putDouble("utcOffset", calendar.getTimeZone().getOffset(calendar.getTimeInMillis()) / 1000 / 60);
+        WritableMap result = createPickerResult(RNConstants.ACTION_DATE_SET, calendar);
 
         mPromise.resolve(result);
         mPromiseResolved = true;
@@ -78,8 +76,7 @@ public class DatePickerModule extends NativeModuleDatePickerSpec {
     @Override
     public void onDismiss(DialogInterface dialog) {
       if (!mPromiseResolved && getReactApplicationContext().hasActiveReactInstance()) {
-        WritableMap result = new WritableNativeMap();
-        result.putString("action", RNConstants.ACTION_DISMISSED);
+        WritableMap result = createPickerResult(RNConstants.ACTION_DISMISSED, mArgs);
         mPromise.resolve(result);
         mPromiseResolved = true;
       }
@@ -88,8 +85,7 @@ public class DatePickerModule extends NativeModuleDatePickerSpec {
     @Override
     public void onClick(DialogInterface dialog, int which) {
       if (!mPromiseResolved && getReactApplicationContext().hasActiveReactInstance()) {
-        WritableMap result = new WritableNativeMap();
-        result.putString("action", RNConstants.ACTION_NEUTRAL_BUTTON);
+        WritableMap result = createPickerResult(RNConstants.ACTION_NEUTRAL_BUTTON, mArgs);
         mPromise.resolve(result);
         mPromiseResolved = true;
       }

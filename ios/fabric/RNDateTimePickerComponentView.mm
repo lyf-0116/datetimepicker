@@ -73,7 +73,10 @@ NSDate* adjustMinimumDate (NSDate* minimumDate, int minuteInterval) {
     if (!_eventEmitter) {
         return;
     }
+    NSDictionary<NSString *, NSNumber *> *payload = [sender eventPayload];
     RNDateTimePickerEventEmitter::OnPickerDismiss event = {};
+    event.timestamp = payload[@"timestamp"].doubleValue;
+    event.utcOffset = payload[@"utcOffset"].intValue;
     std::dynamic_pointer_cast<const RNDateTimePickerEventEmitter>(_eventEmitter)
     ->onPickerDismiss(event);
 }
@@ -84,11 +87,11 @@ NSDate* adjustMinimumDate (NSDate* minimumDate, int minuteInterval) {
         return;
     }
 
-    NSTimeInterval timestamp = [sender.date timeIntervalSince1970];
-    RNDateTimePickerEventEmitter::OnChange event = {
-        // Sending time in milliseconds
-        .timestamp = timestamp * 1000
-    };
+    NSDictionary<NSString *, NSNumber *> *payload = [sender eventPayload];
+    RNDateTimePickerEventEmitter::OnChange event = {};
+    // Sending time in milliseconds
+    event.timestamp = payload[@"timestamp"].doubleValue;
+    event.utcOffset = payload[@"utcOffset"].intValue;
 
     std::dynamic_pointer_cast<const RNDateTimePickerEventEmitter>(_eventEmitter)
     ->onChange(event);

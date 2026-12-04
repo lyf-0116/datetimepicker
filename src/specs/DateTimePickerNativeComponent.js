@@ -30,7 +30,7 @@ type NativeProps = $ReadOnly<{|
   minuteInterval?: ?Int32,
   mode?: WithDefault<'date' | 'time' | 'datetime' | 'countdown', 'date'>,
   onChange?: ?BubblingEventHandler<DateTimePickerEvent>,
-  onPickerDismiss?: ?BubblingEventHandler<null>,
+  onPickerDismiss?: ?BubblingEventHandler<DateTimePickerEvent>,
   textColor?: ?ColorValue,
   themeVariant?: WithDefault<'dark' | 'light' | 'unspecified', 'unspecified'>,
   timeZoneName?: ?string,
