@@ -229,8 +229,11 @@ class MinuteIntervalSnappableTimePickerDialog extends TimePickerDialog {
     public void updateTime(int hourOfDay, int minuteOfHour) {
         if (timePickerHasCustomMinuteInterval()) {
             if (isSpinner()) {
-                final int realMinutes = getRealMinutes();
-                int selectedIndex = snapRealMinutesToInterval(realMinutes) / mTimePickerInterval;
+                if (mTimePicker == null) {
+                    super.updateTime(hourOfDay, minuteOfHour);
+                    return;
+                }
+                int selectedIndex = snapRealMinutesToInterval(minuteOfHour) / mTimePickerInterval;
                 super.updateTime(hourOfDay, selectedIndex);
             } else {
                 super.updateTime(hourOfDay, snapRealMinutesToInterval(minuteOfHour));

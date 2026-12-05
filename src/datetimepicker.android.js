@@ -77,7 +77,8 @@ export default function RNDateTimePickerAndroid(
       };
       DateTimePickerAndroid.open(params);
     },
-    // the android dialog, when presented, will actually ignore updates to all props other than `value`
+    // The native dialog can update its value in place, but changing its display or
+    // minute interval requires Android to rebuild the dialog.
     // as an alternative, use the DateTimePickerAndroid whose reason for existence is described in
     // https://github.com/react-native-datetimepicker/datetimepicker/pull/327#issuecomment-723160992
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -89,6 +90,8 @@ export default function RNDateTimePickerAndroid(
       valueTimestamp,
       mode,
       design,
+      display,
+      minuteInterval,
     ],
   );
 

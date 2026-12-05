@@ -45,7 +45,33 @@ public class RNTimePickerDialogFragment extends DialogFragment {
     return instance;
   }
 
+  private static int getMinuteInterval(Bundle args) {
+    if (args != null && MinuteIntervalSnappableTimePickerDialog.isValidMinuteInterval(args.getInt(RNConstants.ARG_INTERVAL))) {
+      return args.getInt(RNConstants.ARG_INTERVAL);
+    }
+    return RNConstants.DEFAULT_TIME_PICKER_INTERVAL;
+  }
+
+  public boolean needsNewDialog(Bundle args) {
+    if (instance == null) {
+      return false;
+    }
+
+    return getMinuteInterval(getArguments()) != getMinuteInterval(args)
+            || getDisplayTime(getArguments()) != getDisplayTime(args);
+  }
+
   public void update(Bundle args) {
+    Bundle currentArgs = getArguments();
+    if (currentArgs != null) {
+      currentArgs.clear();
+      currentArgs.putAll(args);
+    }
+
+    if (instance == null) {
+      return;
+    }
+
     final RNDate date = new RNDate(args);
     instance.updateTime(date.hour(), date.minute());
   }
@@ -63,10 +89,7 @@ public class RNTimePickerDialogFragment extends DialogFragment {
       is24hour = args.getBoolean(RNConstants.ARG_IS24HOUR, DateFormat.is24HourFormat(activityContext));
     }
 
-    int minuteInterval = RNConstants.DEFAULT_TIME_PICKER_INTERVAL;
-    if (args != null && MinuteIntervalSnappableTimePickerDialog.isValidMinuteInterval(args.getInt(RNConstants.ARG_INTERVAL))) {
-      minuteInterval = args.getInt(RNConstants.ARG_INTERVAL);
-    }
+    int minuteInterval = getMinuteInterval(args);
 
     RNTimePickerDisplay display = getDisplayTime(args);
 

@@ -123,8 +123,12 @@ public class TimePickerModule extends NativeModuleTimePickerSpec {
       Bundle arguments = createTimePickerArguments(options);
 
       if (oldFragment != null) {
-        oldFragment.update(arguments);
-        return;
+        if (!oldFragment.needsNewDialog(arguments)) {
+          oldFragment.update(arguments);
+          return;
+        }
+
+        oldFragment.dismissNow();
       }
 
       RNTimePickerDialogFragment fragment = new RNTimePickerDialogFragment();
@@ -135,7 +139,7 @@ public class TimePickerModule extends NativeModuleTimePickerSpec {
       fragment.setOnDismissListener(listener);
       fragment.setOnTimeSetListener(listener);
       fragment.setOnNeutralButtonActionListener(listener);
-      fragment.show(fragmentManager, NAME);
+      fragment.showNow(fragmentManager, NAME);
     });
   }
 }

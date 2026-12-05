@@ -105,6 +105,51 @@ describe('DateTimePicker', () => {
 
       jest.restoreAllMocks();
     });
+
+    it('reopens the picker with the new value, minuteInterval, and display', () => {
+      const open = jest
+        .spyOn(ResolvedDateTimePickerAndroid, 'open')
+        .mockImplementation(() => {});
+      jest
+        .spyOn(ResolvedDateTimePickerAndroid, 'dismiss')
+        .mockImplementation(() => Promise.resolve(true));
+
+      const value = new Date(DATE);
+      const nextValue = new Date(DATE);
+      nextValue.setMinutes(30);
+
+      const {rerender} = render(
+        <RNDateTimePickerAndroid
+          value={value}
+          mode="time"
+          display="default"
+          minuteInterval={1}
+        />,
+      );
+      rerender(
+        <RNDateTimePickerAndroid
+          value={nextValue}
+          mode="time"
+          display="spinner"
+          minuteInterval={5}
+        />,
+      );
+
+      expect(open.mock.calls.map(([params]) => params)).toEqual([
+        expect.objectContaining({
+          value: value,
+          display: 'default',
+          minuteInterval: 1,
+        }),
+        expect.objectContaining({
+          value: nextValue,
+          display: 'spinner',
+          minuteInterval: 5,
+        }),
+      ]);
+
+      jest.restoreAllMocks();
+    });
   });
 
   describe('RNDateTimePickerIOS', () => {
